@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Training">
+  <title>APD SWAT Training Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <style>html,body{background:#0a0a0a;color:#f2f2f2}#boot-error{display:none;margin:16px;padding:14px;border:1px solid #9b3b35;border-radius:12px;background:#2a1614;font:15px/1.4 -apple-system,system-ui,sans-serif}#boot-error button{font:inherit;font-weight:700;margin:8px 8px 0 0;padding:10px 14px;border-radius:9px;border:1px solid #777;background:#222;color:#fff}</style>
+  <script>window.__bootErrors=[];window.addEventListener("error",function(e){window.__bootErrors.push((e.message||"Load error")+(e.filename?" ("+e.filename.split("/").pop()+")":(e.target&&e.target.src?" ("+e.target.src.split("/").pop()+")":(e.target&&e.target.href?" ("+e.target.href.split("/").pop()+")":""))))},true);</script>
+</head>
+<body>
+  <header class="top">
+    <h1>APD SWAT Training Tracker <span id="build" class="build"></span></h1>
+    <div class="switch three-mode" role="tablist" aria-label="Section">
+      <button type="button" role="tab" data-mode="training" id="mode-training">Training</button>
+      <button type="button" role="tab" data-mode="history" id="mode-history">History</button>
+      <button type="button" role="tab" data-mode="roster" id="mode-roster">Roster</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="storage-warn" class="banner" role="alert" hidden>
+      This device is not saving data. It will be lost if the app closes. Turn off Private Browsing, or open the app from the Home Screen.
+    </div>
+
+    <!-- ================= TRAINING ================= -->
+    <div id="view-training">
+      <div id="stale" class="banner" role="alert" hidden>
+        <div id="stale-text"></div>
+        <button type="button" id="stale-end">End it and start new</button>
+        <button type="button" id="stale-keep">Keep going</button>
+      </div>
+
+      <section class="summary" aria-live="polite">
+        <div class="summary-head">
+          <h2>Full Team Training</h2>
+          <span id="t-size" class="muted"></span>
+        </div>
+        <div id="t-stats" class="t-stats"></div>
+        <div id="t-started" class="started muted small"></div>
+      </section>
+
+      <input type="search" id="search" class="search" placeholder="Search name, unit or role" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search members">
+      <div id="list"></div>
+
+      <section class="footer">
+        <button type="button" id="share" class="share">Share training status</button>
+        <div id="share-note" class="note muted small" role="status"></div>
+        <textarea id="share-text" class="share-text" readonly hidden aria-label="Training status text"></textarea>
+
+        <button type="button" id="end" class="reset">End training day</button>
+        <div id="end-note" class="note muted small" role="status"></div>
+
+        <p class="muted small" id="end-help"></p>
+        <p class="muted small" id="saved-note"></p>
+      </section>
+    </div>
+
+    <!-- ================= HISTORY ================= -->
+    <div id="view-history" hidden>
+      <h3 class="section-title">Saved training days</h3>
+      <div id="history"></div>
+      <div id="history-note" class="note muted small" role="status"></div>
+      <textarea id="history-text" class="share-text" readonly hidden aria-label="Training record text"></textarea>
+      <p class="muted small">The newest 100 training days are kept on this device. Use Roster &gt; Back up data to keep a copy.</p>
+    </div>
+
+    <!-- ================= ROSTER ================= -->
+    <div id="view-roster" hidden>
+      <section class="summary">
+        <div class="summary-head">
+          <h2>Roster</h2>
+          <span id="r-size" class="muted"></span>
+        </div>
+        <p id="r-source" class="muted small"></p>
+        <button type="button" id="r-add" class="share">Add member</button>
+      </section>
+
+      <form id="r-form" class="panel" hidden autocomplete="off">
+        <h3 id="r-form-title">Edit member</h3>
+        <label>Name (with rank)<input id="f-name" type="text" required placeholder="Ofc. First Last"></label>
+        <label>Unit number<input id="f-unit" type="text" placeholder="D-00"></label>
+        <label>Role<input id="f-role" type="text" list="role-list" placeholder="Operator"></label>
+        <datalist id="role-list"></datalist>
+        <label>Team
+          <select id="f-team">
+            <option value="command">Team Sergeant / Command</option>
+            <option value="blue">Blue Team</option>
+            <option value="red">Red Team</option>
+          </select>
+        </label>
+        <div id="f-error" class="error small" role="alert"></div>
+        <div class="form-btns">
+          <button type="submit" class="share">Save</button>
+          <button type="button" id="f-cancel" class="secondary">Cancel</button>
+        </div>
+        <button type="button" id="f-delete" class="reset">Remove from roster</button>
+      </form>
+
+      <div id="r-list"></div>
+
+      <section class="panel">
+        <h3>Backup and restore</h3>
+        <p class="muted small">A backup file holds the roster, today's checks and the History. Save it to Files or send it to yourself.</p>
+        <button type="button" id="b-export" class="secondary">Back up data</button>
+        <label class="file-btn secondary">Restore from backup<input type="file" id="b-import" accept=".json,application/json"></label>
+        <div id="b-note" class="note muted small" role="status"></div>
+        <button type="button" id="b-confirm" class="reset" hidden>Replace all data with this backup</button>
+      </section>
+
+      <section class="panel">
+        <h3>App roster file</h3>
+        <p class="muted small">Replaces the roster on this device with the one in the app's <code>roster.js</code> file. Checks for removed members are cleared.</p>
+        <button type="button" id="r-default" class="reset">Load roster from app file</button>
+        <div id="r-note" class="note muted small" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="roster.js"></script>
+  <script src="app.js"></script>
+  <div id="boot-error" role="alert">
+    <strong>The app did not start.</strong>
+    <div id="boot-detail"></div>
+    <button type="button" id="boot-reload">Reload</button>
+    <button type="button" id="boot-clear">Clear saved copy and reload</button>
+  </div>
+  <script>
+  (function () {
+    function show() {
+      var missing = [];
+      if (!window.ROSTER) missing.push("roster.js");
+      if (!window.__appLoaded) missing.push("app.js");
+      var top = document.querySelector(".top");
+      if (!top || getComputedStyle(top).position !== "sticky") missing.push("style.css");
+      if (window.__appStarted && !missing.length) return;
+      var msg = missing.length
+        ? "These files did not load: " + missing.join(", ") + ". Upload all files from the package so they sit next to index.html (not inside a folder), then reload."
+        : "A file loaded but the app hit an error.";
+      if (window.__bootErrors.length) msg += " Details: " + window.__bootErrors.slice(0, 3).join("; ");
+      document.getElementById("boot-detail").textContent = msg;
+      document.getElementById("boot-error").style.display = "block";
+    }
+    document.getElementById("boot-reload").onclick = function () { location.reload(); };
+    document.getElementById("boot-clear").onclick = function () {
+      var jobs = [];
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+      if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+      Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+    };
+    window.addEventListener("load", function () { setTimeout(show, 300); });
+  })();
+  </script>
+</body>
+</html>
